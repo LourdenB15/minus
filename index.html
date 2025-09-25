@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Travel - System Proposal</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Simple transition for screen fading */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- 
+    ===================================================================
+    COMPONENT: Header / Navigation Bar
+    This component is persistent across all screens.
+    JS will update the user-auth-view and logged-in-view visibility.
+    ===================================================================
+    -->
+    <header id="main-header" class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-blue-600" data-navigate="home-screen">
+                <i class="fas fa-paper-plane mr-2"></i>Gemini Travel
+            </a>
+            <div class="flex items-center space-x-2">
+                <!-- Logged-out view -->
+                <div id="user-auth-view" class="flex items-center space-x-2">
+                    <button data-navigate="login-screen" class="hidden md:block text-gray-600 hover:text-blue-600 font-medium">Sign In</button>
+                    <button data-navigate="signup-screen" class="bg-blue-600 text-white px-4 py-2 rounded-full font-semibold hover:bg-blue-700 transition-colors">Register</button>
+                </div>
+                <!-- Logged-in view -->
+                <div id="logged-in-view" class="hidden items-center space-x-4">
+                    <span id="welcome-message" class="font-semibold text-gray-700"></span>
+                    <button id="logout-button" class="text-gray-600 hover:text-red-500 font-medium">Sign Out</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content" class="container mx-auto p-4">
+
+        <!-- 
+        ===================================================================
+        SCREEN 1: Home Screen (Flight and Hotel Search)
+        The main landing page.
+        START of User Flow 2 (Flight Booking) and 3 (Hotel Search).
+        ===================================================================
+        -->
+        <section id="home-screen" class="screen active">
+            <div class="bg-blue-600 rounded-xl text-white p-8 md:p-12 text-center -mt-4">
+                 <h1 class="text-3xl md:text-5xl font-bold mb-2">Your entire holiday in one click</h1>
+                 <p class="text-lg md:text-xl opacity-90">Discover your next dream destination</p>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-lg -mt-10 relative">
+                <!-- Tab Controls -->
+                <div class="flex border-b mb-4">
+                    <button id="tab-flight" class="flex-1 py-2 text-center font-semibold text-blue-600 border-b-2 border-blue-600"><i class="fas fa-plane mr-2"></i>Flight</button>
+                    <button id="tab-stay" class="flex-1 py-2 text-center font-semibold text-gray-500"><i class="fas fa-bed mr-2"></i>Stays</button>
+                </div>
+
+                <!-- Flight Search Form -->
+                <div id="flight-search-form">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input type="text" placeholder="Leaving From" class="p-3 border rounded-lg w-full col-span-1 md:col-span-2">
+                        <input type="text" placeholder="Going To" class="p-3 border rounded-lg w-full col-span-1 md:col-span-2">
+                        <input type="date" class="p-3 border rounded-lg w-full">
+                        <input type="date" class="p-3 border rounded-lg w-full">
+                        <select class="p-3 border rounded-lg w-full">
+                            <option>1 Adult</option>
+                            <option>2 Adults</option>
+                            <option>3 Adults</option>
+                        </select>
+                        <button data-navigate="flight-results-screen" class="bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 col-span-1">
+                            <i class="fas fa-search mr-2"></i>Search Flights
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hotel Search Form (hidden by default) -->
+                <div id="stay-search-form" style="display: none;">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <input type="text" placeholder="Destination (e.g., Paris)" class="p-3 border rounded-lg w-full md:col-span-3">
+                        <input type="date" class="p-3 border rounded-lg w-full">
+                        <input type="date" class="p-3 border rounded-lg w-full">
+                        <select class="p-3 border rounded-lg w-full">
+                            <option>2 Adults, 1 Room</option>
+                            <option>1 Adult, 1 Room</option>
+                        </select>
+                    </div>
+                    <button data-navigate="hotel-results-screen" class="bg-blue-600 text-white p-3 mt-4 rounded-lg font-bold hover:bg-blue-700 w-full">
+                        <i class="fas fa-search mr-2"></i>Search Stays
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 
+        ===================================================================
+        USER FLOW 1: SIGN-UP & LOGIN SCREENS
+        ===================================================================
+        -->
+        <section id="signup-screen" class="screen max-w-md mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-6">Create Your Account</h2>
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+                <form id="signup-form">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="John Doe" class="p-3 border rounded-lg w-full" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Email Address</label>
+                        <input type="email" placeholder="you@example.com" class="p-3 border rounded-lg w-full" required>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" placeholder="••••••••" class="p-3 border rounded-lg w-full" required>
+                    </div>
+                    <button type="submit" class="bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 w-full">Create Account</button>
+                </form>
+                <p class="text-center text-gray-600 mt-4">Already have an account? <a href="#" data-navigate="login-screen" class="text-blue-600 font-semibold">Sign In</a></p>
+            </div>
+        </section>
+
+        <section id="login-screen" class="screen max-w-md mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-6">Welcome Back!</h2>
+             <div class="bg-white p-8 rounded-xl shadow-lg">
+                <form>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2">Email Address</label>
+                        <input type="email" placeholder="you@example.com" class="p-3 border rounded-lg w-full">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" placeholder="••••••••" class="p-3 border rounded-lg w-full">
+                    </div>
+                    <button data-navigate="home-screen" class="bg-blue-600 text-white p-3 rounded-lg font-bold hover:bg-blue-700 w-full">Sign In</button>
+                </form>
+                <p class="text-center text-gray-600 mt-4">Don't have an account? <a href="#" data-navigate="signup-screen" class="text-blue-600 font-semibold">Register</a></p>
+            </div>
+        </section>
+
+
+        <!-- 
+        ===================================================================
+        USER FLOW 2: FLIGHT BOOKING SCREENS
+        ===================================================================
+        -->
+        <section id="flight-results-screen" class="screen">
+            <h2 class="text-3xl font-bold mb-4">Available Flights</h2>
+            <div class="space-y-4">
+                <!-- Flight Result Item -->
+                <div class="bg-white p-4 rounded-xl shadow-lg flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-plane-departure text-3xl text-blue-500"></i>
+                        <div>
+                            <p class="font-bold text-lg">New York (JFK) &rarr; London (LHR)</p>
+                            <p class="text-sm text-gray-600">Gemini Airlines | 7h 30m | Direct</p>
+                        </div>
+                    </div>
+                    <div class="text-center md:text-right">
+                        <p class="text-2xl font-bold">$549</p>
+                        <button data-navigate="booking-details-screen" class="bg-blue-600 text-white px-6 py-2 rounded-full font-semibold hover:bg-blue-700 mt-2">Select Flight</button>
+                    </div>
+                </div>
+                <!-- More items... -->
+                <div class="bg-white p-4 rounded-xl shadow-lg flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-plane-departure text-3xl text-blue-500"></i>
+                        <div>
+                            <p class="font-bold text-lg">New York (JFK) &rarr; London (LHR)</p>
+                            <p class="text-sm text-gray-600">Cloud Nine Airways | 8h 15m | 1 Stop</p>
+                        </div>
+                    </div>
+                    <div class="text-center md:text-right">
+                        <p class="text-2xl font-bold">$480</p>
+                        <button data-navigate="booking-details-screen" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-full font-semibold hover:bg-gray-300 mt-2">Select Flight</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="booking-details-screen" class="screen">
+             <h2 class="text-3xl font-bold mb-6">Complete Your Booking</h2>
+             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Passenger & Payment Details -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 border-b pb-2">Passenger Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <input type="text" placeholder="First Name" class="p-3 border rounded-lg w-full">
+                        <input type="text" placeholder="Last Name" class="p-3 border rounded-lg w-full">
+                        <input type="email" placeholder="Email Address" class="p-3 border rounded-lg w-full md:col-span-2">
+                    </div>
+
+                    <h3 class="text-xl font-semibold mb-4 border-b pb-2">Payment Details</h3>
+                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" placeholder="Name on Card" class="p-3 border rounded-lg w-full md:col-span-2">
+                        <input type="text" placeholder="Card Number" class="p-3 border rounded-lg w-full md:col-span-2">
+                        <input type="text" placeholder="MM / YY" class="p-3 border rounded-lg w-full">
+                        <input type="text" placeholder="CVC" class="p-3 border rounded-lg w-full">
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h3 class="text-xl font-semibold mb-4 border-b pb-2">Order Summary</h3>
+                        <div class="space-y-2 text-gray-700">
+                            <p class="flex justify-between"><span>Flight:</span> <strong>$549.00</strong></p>
+                            <p class="flex justify-between"><span>Taxes & Fees:</span> <strong>$75.50</strong></p>
+                            <hr class="my-2">
+                            <p class="flex justify-between text-lg font-bold"><span>Total:</span> <span>$624.50</span></p>
+                        </div>
+                        <button data-navigate="confirmation-screen" class="bg-green-500 text-white p-3 rounded-lg font-bold hover:bg-green-600 w-full mt-6">Confirm Booking</button>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <section id="confirmation-screen" class="screen text-center">
+            <div class="bg-white p-12 rounded-xl shadow-lg max-w-2xl mx-auto">
+                <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+                <h2 class="text-4xl font-bold mb-2">Booking Confirmed!</h2>
+                <p class="text-gray-600 mb-6">Your flight to London is booked. A confirmation email has been sent to you.</p>
+                <p class="font-semibold">Booking ID: <span class="font-mono text-blue-600">GEM-1A84KF</span></p>
+                <button data-navigate="home-screen" class="bg-blue-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-blue-700 mt-8">Back to Home</button>
+            </div>
+        </section>
+
+        <!-- 
+        ===================================================================
+        USER FLOW 3: HOTEL SEARCH SCREENS
+        ===================================================================
+        -->
+        <section id="hotel-results-screen" class="screen">
+            <h2 class="text-3xl font-bold mb-4">Hotels in Paris</h2>
+             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Hotel Card -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer" data-navigate="hotel-details-screen">
+                    <img src="https://images.unsplash.com/photo-1550637651-14362b55a646?q=80&w=2940&auto=format&fit=crop" alt="Hotel in Paris" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg">Eiffel Tower View Hotel</h3>
+                        <p class="text-sm text-gray-600">Central Paris</p>
+                        <div class="flex items-center mt-2">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star-half-alt text-yellow-400"></i>
+                            <span class="text-xs text-gray-500 ml-2">4.5 (1,283 reviews)</span>
+                        </div>
+                        <p class="text-right text-xl font-bold mt-4">$280 <span class="text-sm font-normal">/ night</span></p>
+                    </div>
+                </div>
+                 <!-- More cards... -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1549922295-a28c2940a7e8?q=80&w=2864&auto=format&fit=crop" alt="Hotel in Paris" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg">Le Charme Boutique Hotel</h3>
+                        <p class="text-sm text-gray-600">Le Marais</p>
+                        <div class="flex items-center mt-2">
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <i class="fas fa-star text-yellow-400"></i>
+                            <span class="text-xs text-gray-500 ml-2">5.0 (980 reviews)</span>
+                        </div>
+                        <p class="text-right text-xl font-bold mt-4">$350 <span class="text-sm font-normal">/ night</span></p>
+                    </div>
+                </div>
+             </div>
+        </section>
+
+        <section id="hotel-details-screen" class="screen">
+            <button data-navigate="hotel-results-screen" class="mb-4 text-blue-600 font-semibold"><i class="fas fa-arrow-left mr-2"></i>Back to results</button>
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <img src="https://images.unsplash.com/photo-1550637651-14362b55a646?q=80&w=2940&auto=format&fit=crop" alt="Hotel in Paris" class="w-full h-64 md:h-96 object-cover rounded-lg mb-6">
+                <h2 class="text-4xl font-bold">Eiffel Tower View Hotel</h2>
+                <div class="flex items-center my-2">
+                    <i class="fas fa-star text-yellow-400"></i><span class="font-semibold ml-1">4.5</span>
+                    <span class="text-gray-600 ml-4"><i class="fas fa-map-marker-alt mr-2"></i>Central Paris</span>
+                </div>
+                <p class="text-gray-700 mt-4">
+                    Enjoy breathtaking views of the Eiffel Tower from your own private balcony. Our hotel offers luxury amenities, an on-site gourmet restaurant, and world-class service, placing you just minutes away from the city's most famous landmarks. Each room is equipped with modern comforts to ensure a memorable stay in the heart of Paris.
+                </p>
+                <div class="mt-6 text-right">
+                    <p class="text-3xl font-bold">$280 <span class="text-lg font-normal">/ night</span></p>
+                    <button class="bg-blue-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-blue-700 mt-2">Book Now</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <!-- 
+    ===================================================================
+    JAVASCRIPT LOGIC
+    Handles screen navigation and user flow simulations.
+    ===================================================================
+    -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Screen Navigation Logic ---
+            const allScreens = document.querySelectorAll('.screen');
+
+            function showScreen(screenId) {
+                allScreens.forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                const activeScreen = document.getElementById(screenId);
+                if (activeScreen) {
+                    activeScreen.classList.add('active');
+                    window.scrollTo(0, 0); // Scroll to top on screen change
+                }
+            }
+
+            // Add click listeners to all navigation triggers
+            document.body.addEventListener('click', function(e) {
+                // Find the closest element with a data-navigate attribute
+                const trigger = e.target.closest('[data-navigate]');
+                if (trigger) {
+                    e.preventDefault();
+                    const targetScreenId = trigger.getAttribute('data-navigate');
+                    showScreen(targetScreenId);
+                }
+            });
+
+
+            // --- Home Screen Tab Logic ---
+            const tabFlight = document.getElementById('tab-flight');
+            const tabStay = document.getElementById('tab-stay');
+            const flightForm = document.getElementById('flight-search-form');
+            const stayForm = document.getElementById('stay-search-form');
+
+            tabFlight.addEventListener('click', () => {
+                // Style tabs
+                tabFlight.classList.add('text-blue-600', 'border-blue-600');
+                tabFlight.classList.remove('text-gray-500');
+                tabStay.classList.add('text-gray-500');
+                tabStay.classList.remove('text-blue-600', 'border-blue-600');
+                // Show/hide forms
+                flightForm.style.display = 'block';
+                stayForm.style.display = 'none';
+            });
+            tabStay.addEventListener('click', () => {
+                // Style tabs
+                tabStay.classList.add('text-blue-600', 'border-blue-600');
+                tabStay.classList.remove('text-gray-500');
+                tabFlight.classList.add('text-gray-500');
+                tabFlight.classList.remove('text-blue-600', 'border-blue-600');
+                // Show/hide forms
+                stayForm.style.display = 'block';
+                flightForm.style.display = 'none';
+            });
+            
+
+            // --- USER FLOW 1: Sign-Up Logic ---
+            const signupForm = document.getElementById('signup-form');
+            const userAuthView = document.getElementById('user-auth-view');
+            const loggedInView = document.getElementById('logged-in-view');
+            const welcomeMessage = document.getElementById('welcome-message');
+            const logoutButton = document.getElementById('logout-button');
+
+            signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const userName = document.getElementById('signup-name').value;
+                if (userName) {
+                    // Update header UI
+                    welcomeMessage.textContent = `Welcome, ${userName.split(' ')[0]}!`;
+                    userAuthView.style.display = 'none';
+                    loggedInView.style.display = 'flex';
+                    // Navigate to home screen
+                    showScreen('home-screen');
+                }
+            });
+            
+            logoutButton.addEventListener('click', () => {
+                // Revert header UI to logged-out state
+                userAuthView.style.display = 'flex';
+                loggedInView.style.display = 'none';
+                welcomeMessage.textContent = '';
+                // Navigate to home screen
+                showScreen('home-screen');
+            });
+
+            // Set initial screen
+            showScreen('home-screen');
+        });
+    </script>
+
+</body>
+</html>
